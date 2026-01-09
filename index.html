@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LU ZHENG'S PERSONAL VAULT</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyber-cyan: #00fbff;
+            --cyber-pink: #ff003c;
+            --cyber-yellow: #ffee00;
+            --cyber-bg: #0a0a12; /* 稍微调亮背景色，带点深蓝色调 */
+            --cyber-grid: rgba(0, 251, 255, 0.05);
+        }
+
+        body {
+            background-color: var(--cyber-bg);
+            background-image: 
+                linear-gradient(var(--cyber-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--cyber-grid) 1px, transparent 1px),
+                radial-gradient(circle at 50% 50%, #1a1a2e 0%, var(--cyber-bg) 100%);
+            background-size: 30px 30px, 30px 30px, 100% 100%;
+            background-attachment: fixed;
+            color: #fff;
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow-x: hidden;
+            font-size: 1.1rem;
+        }
+
+        /* 动态背景扫描线 */
+        .scan-line {
+            width: 100%;
+            height: 100px;
+            z-index: 1;
+            background: linear-gradient(0deg, rgba(0, 251, 255, 0) 0%, rgba(0, 251, 255, 0.05) 50%, rgba(0, 251, 255, 0) 100%);
+            opacity: 0.1;
+            position: fixed;
+            bottom: 100%;
+            left: 0;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+        .cyber-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Optimized Scanlines effect */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%);
+            z-index: 100;
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.2;
+        }
+
+        .neon-text-cyan { text-shadow: 0 0 10px var(--cyber-cyan), 0 0 20px var(--cyber-cyan); color: var(--cyber-cyan); }
+        .neon-text-pink { text-shadow: 0 0 10px var(--cyber-pink), 0 0 20px var(--cyber-pink); color: var(--cyber-pink); }
+        .neon-text-yellow { text-shadow: 0 0 10px var(--cyber-yellow), 0 0 20px var(--cyber-yellow); color: var(--cyber-yellow); }
+
+        /* Glassmorphism Cyber Card */
+        .cyber-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 251, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 90% 100%, 0 100%);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cyber-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--cyber-cyan);
+            box-shadow: 0 0 25px rgba(0, 251, 255, 0.4);
+            transform: translateY(-8px) scale(1.03);
+        }
+
+        /* HUD Components */
+        .hud-stat {
+            background: rgba(0, 251, 255, 0.05);
+            border-left: 2px solid var(--cyber-cyan);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+
+        .terminal-log {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.7rem;
+            color: var(--cyber-cyan);
+            opacity: 0.6;
+            max-height: 20px;
+            overflow: hidden;
+        }
+
+        /* Brighter Buttons */
+        .cyber-button {
+            background: rgba(0, 251, 255, 0.05);
+            border: 1px solid var(--cyber-cyan);
+            color: var(--cyber-cyan);
+            padding: 0.6rem 1.8rem;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+            font-weight: bold;
+        }
+
+        .cyber-button:hover {
+            background: var(--cyber-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyber-cyan);
+            transform: skew(-5deg);
+        }
+
+        .cyber-button.active-filter {
+            background: var(--cyber-cyan);
+            color: #000;
+            box-shadow: 0 0 30px var(--cyber-cyan);
+        }
+
+        #text-modal input, #text-modal textarea {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(0, 251, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        #text-modal input:focus, #text-modal textarea:focus {
+            border-color: var(--cyber-cyan);
+            box-shadow: 0 0 10px rgba(0, 251, 255, 0.5);
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .modal-enter {
+            animation: modal-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modal-slide-in {
+            from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Loading bar animation */
+        .loading-bar {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 251, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--cyber-cyan);
+            animation: loading 2s infinite;
+        }
+
+        @keyframes loading {
+            0% { left: -100%; }
+            50% { left: 0; }
+            100% { left: 100%; }
+        }
+
+        .animate-spin-slow {
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Neon Pulse for Upload */
+        .neon-pulse {
+            animation: pulse-border 2s infinite;
+            background: rgba(255, 0, 60, 0.05);
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(255, 0, 60, 0.5); box-shadow: 0 0 5px rgba(255, 0, 60, 0.2); }
+            50% { border-color: rgba(255, 0, 60, 1); box-shadow: 0 0 20px rgba(255, 0, 60, 0.6); }
+            100% { border-color: rgba(255, 0, 60, 0.5); box-shadow: 0 0 5px rgba(255, 0, 60, 0.2); }
+        }
+
+        /* Card Entrance Animation */
+        @keyframes card-entry {
+            from { opacity: 0; transform: translateY(30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-card-entry {
+            animation: card-entry 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
+        }
+
+    </style>
+    <style>
+        .cyber-button {
+            background: transparent;
+            border: 1px solid var(--cyber-yellow);
+            color: var(--cyber-yellow);
+            padding: 0.5rem 1.5rem;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .cyber-button:hover {
+            background: var(--cyber-yellow);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyber-yellow);
+        }
+
+        .cyber-border-bottom {
+            border-bottom: 2px solid var(--cyber-cyan);
+            position: relative;
+        }
+
+        .cyber-border-bottom::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 30px;
+            height: 5px;
+            background: var(--cyber-pink);
+        }
+
+        .neon-text-cyan { text-shadow: 0 0 5px var(--cyber-cyan), 0 0 10px var(--cyber-cyan); }
+        .neon-text-pink { text-shadow: 0 0 5px var(--cyber-pink), 0 0 10px var(--cyber-pink); }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="scan-line"></div>
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-pink-500/10 rounded-full blur-[120px] animate-pulse" style="animation-delay: 1s"></div>
+        
+        <!-- Decorative Circle HUD -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-cyan-500/5 rounded-full pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-pink-500/5 rounded-full pointer-events-none animate-spin-slow"></div>
+    </div>
+
+    <div class="min-h-screen p-8 relative z-10">
+        <!-- Header HUD -->
+        <div class="max-w-6xl mx-auto mb-4 flex justify-between items-center cyber-font">
+            <div class="flex gap-6">
+                <div class="hud-stat">
+                    <span class="text-gray-500 mr-2">CPU:</span>
+                    <span id="cpu-load" class="text-cyan-400">0%</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="text-gray-500 mr-2">MEM:</span>
+                    <span id="mem-load" class="text-cyan-400">0%</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="text-gray-500 mr-2">NET:</span>
+                    <span class="text-green-400">STABLE</span>
+                </div>
+            </div>
+            <div class="terminal-log" id="terminal-ticker">
+                [SYSTEM] INITIALIZING NEURAL LINK...
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="max-w-6xl mx-auto mb-12 flex justify-between items-end cyber-border-bottom pb-4">
+            <div>
+                <h1 class="text-7xl cyber-font font-bold glitch uppercase tracking-tighter">LU ZHENG'S PERSONAL VAULT</h1>
+                <div class="flex items-center gap-4 mt-3">
+                    <p class="text-cyan-400 cyber-font text-lg">LU ZHENG'S PERSONAL VAULT // VERSION 2.1.0</p>
+                    <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-500 text-xs border border-cyan-500/50">SECURE_LINK_ACTIVE</span>
+                </div>
+            </div>
+            <div class="text-right hidden md:block">
+                <p class="text-sm text-pink-500 cyber-font animate-pulse">状态: 深度加密中...</p>
+                <p class="text-sm text-gray-400 cyber-font mt-1" id="system-time">2026-01-09 12:00:00</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto">
+            <!-- Loading indicator -->
+            <div class="loading-bar"></div>
+
+            <!-- Search and Filter -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
+                <div class="flex flex-wrap gap-4" id="filter-buttons">
+                    <button class="cyber-button text-base active-filter" data-filter="all">全部资源</button>
+                    <button class="cyber-button text-base" data-filter="image">生活瞬间</button>
+                    <button class="cyber-button text-base" data-filter="file">工作文档</button>
+                    <button class="cyber-button text-base" data-filter="video">视频收藏夹</button>
+                    <button class="cyber-button text-base" data-filter="bookmark">网站收藏夹</button>
+                    <button class="cyber-button text-base" data-filter="worklog">工作日志</button>
+                    <button class="cyber-button text-base" data-filter="diary">心情随笔</button>
+                </div>
+                <div class="relative w-full md:w-80">
+                    <input type="text" id="search-input" placeholder="搜索数据库..." 
+                        class="w-full bg-white/5 backdrop-blur-md border border-cyan-500/30 p-3 pl-4 text-cyan-400 cyber-font text-base focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all">
+                    <div id="search-dropdown" class="absolute top-full left-0 w-full bg-black/90 backdrop-blur-xl border border-cyan-500/30 mt-1 z-50 hidden shadow-2xl shadow-cyan-500/20"></div>
+                    <div class="absolute right-3 top-2.5 text-cyan-500/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="resource-container">
+                <!-- Data will be injected here by JavaScript -->
+            </div>
+        </main>
+
+        <!-- Hidden File Input -->
+        <input type="file" id="file-upload" class="hidden" multiple onchange="handleFileUpload(event)">
+
+        <!-- Text Input Modal -->
+        <div id="text-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm">
+            <div class="cyber-card p-8 w-full max-w-md border-2 border-cyan-500 shadow-cyan-500/50">
+                <h2 id="modal-title" class="text-3xl cyber-font font-bold mb-6 neon-text-cyan glitch">新记录</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label id="label-1" class="block text-cyan-400 text-sm cyber-font mb-2">标题</label>
+                        <input type="text" id="modal-input-title" class="w-full bg-black border border-cyan-500/50 p-3 text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label id="label-2" class="block text-cyan-400 text-sm cyber-font mb-2">内容</label>
+                        <textarea id="modal-input-content" rows="4" class="w-full bg-black border border-cyan-500/50 p-3 text-white focus:outline-none focus:border-cyan-400"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-4 mt-8">
+                    <button onclick="closeModal()" class="cyber-button border-gray-500 text-gray-500 hover:bg-gray-500 hover:text-black">取消</button>
+                    <button id="save-btn" onclick="saveRecord()" class="cyber-button">保存记录</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const resources = [
+                {
+                    id: 1,
+                    title: "生活瞬间",
+                    type: "image",
+                    tag: "IMAGE",
+                    date: "2026-01-09",
+                    desc: "记录生活中的精彩瞬间，支持上传各种格式的照片。",
+                    size: "4.5MB",
+                    color: "cyan",
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`
+                },
+                {
+                    id: 2,
+                    title: "工作文档",
+                    type: "file",
+                    tag: "DOCS",
+                    date: "2026-01-08",
+                    desc: "存储各类办公文档、PDF、压缩包等重要文件。",
+                    size: "12.2MB",
+                    color: "pink",
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`
+                },
+                {
+                    id: 3,
+                    title: "视频收藏夹",
+                    type: "video",
+                    tag: "VIDEO",
+                    date: "2026-01-07",
+                    desc: "高清视频资源库，支持 mp4, mkv, mov 等格式。",
+                    size: "850MB",
+                    color: "yellow",
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>`
+                },
+                {
+                    id: 4,
+                    title: "网站收藏夹",
+                    type: "bookmark",
+                    tag: "LINK",
+                    date: "2026-01-06",
+                    desc: "收藏常用的设计素材网站和灵感来源：https://dribbble.com",
+                    size: "收藏",
+                    color: "cyan",
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>`
+                },
+                {
+                    id: 5,
+                    title: "工作日志",
+                    type: "worklog",
+                    tag: "LOG",
+                    date: "2026-01-05",
+                    desc: "本周完成了个人网站的 UI 升级，修复了文件上传的逻辑问题。",
+                    size: "工作日志",
+                    color: "yellow",
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`
+                },
+                {
+                    id: 6,
+                    title: "深夜随笔",
+                    type: "diary",
+                    tag: "DIARY",
+                    date: "2026-01-04",
+                    desc: "今天的赛博风格改版非常满意，感觉自己又向未来迈进了一步。",
+                    size: "心情日记",
+                    color: "pink",
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`
+                }
+            ];
+
+            const container = document.getElementById('resource-container');
+            const searchInput = document.getElementById('search-input');
+            const filterButtons = document.querySelectorAll('#filter-buttons button');
+            
+            // Modal Elements
+            let activeType = '';
+            const modal = document.getElementById('text-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalInputTitle = document.getElementById('modal-input-title');
+            const modalInputContent = document.getElementById('modal-input-content');
+            const label1 = document.getElementById('label-1');
+            const label2 = document.getElementById('label-2');
+
+            let currentFilter = 'all';
+            let searchQuery = '';
+
+            function handleAction(type) {
+                activeType = type;
+                if (['image', 'file', 'video'].includes(type)) {
+                    document.getElementById('file-upload').click();
+                } else {
+                    openModal(type);
+                }
+            }
+
+            function openModal(type) {
+                modal.classList.remove('hidden');
+                modal.firstElementChild.classList.add('modal-enter');
+                modalInputTitle.value = '';
+                modalInputContent.value = '';
+                
+                const configs = {
+                    bookmark: { title: '添加书签收藏', l1: '网站名称', l2: '网址 (URL)' },
+                    worklog: { title: '记工作日志', l1: '任务/项目名称', l2: '进展详情' },
+                    diary: { title: '记录心情随笔', l1: '今日主题', l2: '想说的话...' }
+                };
+
+                const config = configs[type];
+                modalTitle.innerText = config.title;
+                label1.innerText = config.l1;
+                label2.innerText = config.l2;
+            }
+
+            function closeModal() {
+                modal.classList.add('hidden');
+            }
+
+            function saveRecord() {
+                const title = modalInputTitle.value;
+                const content = modalInputContent.value;
+                
+                if (!title || !content) {
+                    alert('请填写完整信息，指挥官。');
+                    return;
+                }
+
+                const icons = {
+                    bookmark: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>`,
+                    worklog: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`,
+                    diary: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`
+                };
+
+                const colors = { bookmark: 'cyan', worklog: 'yellow', diary: 'pink' };
+                const tags = { bookmark: 'LINK', worklog: 'LOG', diary: 'DIARY' };
+
+                const newRes = {
+                    id: Date.now(),
+                    title: title,
+                    type: activeType,
+                    tag: tags[activeType],
+                    date: new Date().toISOString().split('T')[0],
+                    desc: content,
+                    size: activeType === 'bookmark' ? '已收藏' : (activeType === 'worklog' ? '工作存档' : '心情存档'),
+                    color: colors[activeType],
+                    icon: icons[activeType]
+                };
+
+                resources.unshift(newRes);
+                renderResources();
+                closeModal();
+                
+                showLoading();
+            }
+
+            function showLoading() {
+                const loadingBar = document.querySelector('.loading-bar');
+                loadingBar.style.display = 'block';
+                setTimeout(() => { loadingBar.style.display = 'none'; }, 800);
+            }
+
+            function renderResources() {
+                const filtered = resources.filter(res => {
+                    const matchesFilter = currentFilter === 'all' || res.type === currentFilter;
+                    const matchesSearch = res.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                         res.desc.toLowerCase().includes(searchQuery.toLowerCase());
+                    return matchesFilter && matchesSearch;
+                });
+
+                let html = filtered.map(res => `
+                    <div class="cyber-card p-8 border-cyber-${res.color} shadow-${res.color}-500/20 flex flex-col justify-between h-full group animate-card-entry">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-cyber-${res.color}-10 text-cyber-${res.color} border border-cyber-${res.color}/30">
+                                    ${res.icon || ''}
+                                </div>
+                                <span class="text-sm text-cyber-${res.color} cyber-font bg-cyber-${res.color}-10 px-3 py-1.5">${res.tag}</span>
+                            </div>
+                            <span class="text-sm text-gray-400">${res.date}</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 cyber-font neon-text-${res.color} group-hover:glitch">${res.title}</h3>
+                        <p class="text-gray-300 text-lg mb-8 h-20 overflow-hidden leading-relaxed">${res.desc}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-cyber-${res.color} text-sm cyber-font font-bold">${res.size}</span>
+                            <div class="flex gap-2">
+                                <button onclick="handleAction('${res.type}')" class="cyber-button text-sm py-2 px-6 border-cyber-${res.color} text-cyber-${res.color} hover:bg-cyber-${res.color} hover:text-black font-bold">
+                                    ${['bookmark', 'worklog', 'diary'].includes(res.type) ? '点击记录' : '立即上传'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = html;
+            }
+
+            function renderSearchResults(results) {
+                const dropdown = document.getElementById('search-dropdown');
+                if (!dropdown) return;
+                
+                if (results.length === 0 || searchQuery.length < 1) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+
+                dropdown.innerHTML = results.slice(0, 5).map(res => `
+                    <div class="p-3 hover:bg-cyan-500/20 cursor-pointer flex items-center gap-3 border-b border-cyan-500/10 group" onclick="selectSearchResult('${res.title}')">
+                        <div class="text-cyan-400">${res.icon}</div>
+                        <div>
+                            <div class="text-sm font-bold text-cyan-100 group-hover:text-cyan-400 transition-colors">${res.title}</div>
+                            <div class="text-xs text-gray-500 uppercase">${res.tag}</div>
+                        </div>
+                    </div>
+                `).join('') + `
+                    <div class="p-2 text-center text-xs text-cyan-500/50 uppercase tracking-widest">
+                        匹配到 ${results.length} 个结果
+                    </div>
+                `;
+                dropdown.classList.remove('hidden');
+            }
+
+            function selectSearchResult(title) {
+                searchInput.value = title;
+                searchQuery = title;
+                document.getElementById('search-dropdown').classList.add('hidden');
+                renderResources();
+            }
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                const filtered = resources.filter(res => 
+                    res.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                    res.desc.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+                renderSearchResults(filtered);
+                renderResources();
+            });
+
+            // 点击外部关闭搜索下拉框
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !document.getElementById('search-dropdown').contains(e.target)) {
+                    document.getElementById('search-dropdown').classList.add('hidden');
+                }
+            });
+
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterButtons.forEach(b => b.classList.remove('bg-cyan-500', 'text-black', 'active-filter'));
+                    btn.classList.add('active-filter');
+                    currentFilter = btn.dataset.filter;
+                    renderResources();
+                });
+            });
+
+            // Initial render
+            renderResources();
+
+            // Dynamic HUD Updates
+            function updateHUD() {
+                const cpu = Math.floor(Math.random() * 15) + 5;
+                const mem = Math.floor(Math.random() * 10) + 40;
+                document.getElementById('cpu-load').innerText = `${cpu}%`;
+                document.getElementById('mem-load').innerText = `${mem}%`;
+                
+                const now = new Date();
+                document.getElementById('system-time').innerText = now.toLocaleString();
+            }
+            setInterval(updateHUD, 1000);
+
+            // Terminal Ticker
+            const logs = [
+                "[SYSTEM] NEURAL LINK ESTABLISHED",
+                "[SECURITY] ENCRYPTION LAYER 7 ACTIVE",
+                "[DATA] SYNCHRONIZING WITH CENTRAL CORE",
+                "[INFO] SCANNING LOCAL DRIVES...",
+                "[WARN] UNAUTHORIZED ACCESS ATTEMPT BLOCKED",
+                "[DATA] PACKET LOSS: 0.0001%",
+                "[SYSTEM] ALL NODES OPERATIONAL"
+            ];
+            let logIndex = 0;
+            function updateTerminal() {
+                const ticker = document.getElementById('terminal-ticker');
+                ticker.style.opacity = 0;
+                setTimeout(() => {
+                    ticker.innerText = logs[logIndex];
+                    ticker.style.opacity = 0.6;
+                    logIndex = (logIndex + 1) % logs.length;
+                }, 500);
+            }
+            setInterval(updateTerminal, 4000);
+
+            function handleFileUpload(event) {
+                const files = event.target.files;
+                if (files.length > 0) {
+                    showLoading();
+                    
+                    const icons = {
+                        image: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`,
+                        file: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`,
+                        video: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>`,
+                        other: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>`
+                    };
+
+                    const colors = { image: 'cyan', file: 'pink', video: 'yellow', other: 'cyan' };
+                    const tags = { image: 'IMAGE', file: 'DOCS', video: 'VIDEO', other: 'FILE' };
+
+                    setTimeout(() => {
+                        for (let i = 0; i < files.length; i++) {
+                            const file = files[i];
+                            const fileExt = file.name.split('.').pop().toLowerCase();
+                            let detectedType = activeType || 'other';
+                            
+                            if (activeType === 'all' || !activeType) {
+                                if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileExt)) detectedType = 'image';
+                                else if (['mp4', 'mkv', 'mov', 'avi'].includes(fileExt)) detectedType = 'video';
+                                else detectedType = 'file';
+                            }
+
+                            const newRes = {
+                                id: Date.now() + i,
+                                title: file.name.toUpperCase().replace(/\s+/g, '_'),
+                                type: detectedType,
+                                tag: tags[detectedType] || "FILE",
+                                date: new Date().toISOString().split('T')[0],
+                                desc: `接入协议: ${detectedType.toUpperCase()} / 来源: 本地上传`,
+                                size: (file.size / (1024 * 1024)).toFixed(2) + " MB",
+                                color: colors[detectedType] || "cyan",
+                                icon: icons[detectedType] || icons.other
+                            };
+                            resources.unshift(newRes);
+                        }
+                        renderResources();
+                        alert(`系统已成功解析 ${files.length} 个数据包。`);
+                    }, 1000);
+                }
+            }
+        </script>
+
+        <!-- Footer -->
+        <footer class="max-w-6xl mx-auto mt-20 pt-8 border-t border-cyan-500/20 flex flex-col md:flex-row justify-between items-center text-gray-500 text-xs cyber-font relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-30"></div>
+            <div class="z-10 bg-black/40 px-4 py-2 border border-cyan-500/10 backdrop-blur-sm">
+                <p>© 2026 <span class="text-cyan-400">CYBER-VAULT</span>. NEURAL_OS v4.2.0. ALL RIGHTS RESERVED.</p>
+            </div>
+            <div class="flex gap-6 mt-4 md:mt-0 z-10">
+                <a href="#" class="hover:text-cyan-400 flex items-center gap-2 group transition-all">
+                    <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-ping"></span>
+                    SYSTEM_LOG
+                </a>
+                <a href="#" class="hover:text-pink-400 transition-colors">ENCRYPTION_KEY</a>
+                <a href="#" class="hover:text-yellow-400 transition-colors">ROOT_ACCESS</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
